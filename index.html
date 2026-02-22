@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: QR Code Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Sağ panel için modern bir grid deseni */
+        .bg-pattern {
+            background-color: #f3f4f6;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Input focus transition */
+        input, select { transition: all 0.2s; }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col md:flex-row overflow-hidden bg-white text-gray-800">
+
+    <aside class="w-full md:w-1/3 h-full flex flex-col border-r border-gray-200 bg-white z-10 shadow-lg">
+        
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-2xl font-bold text-indigo-600 tracking-tight">QR Studio <span class="text-xs font-normal text-gray-400 align-top">v1.0</span></h1>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-8">
+            
+            <div>
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">QR Tipi Seç</label>
+                <div class="flex p-1 bg-gray-100 rounded-xl">
+                    <button onclick="switchTab('url')" id="tab-url" class="tab-btn flex-1 py-2 text-sm font-medium rounded-lg bg-white shadow-sm text-gray-800 transition-all">Link</button>
+                    <button onclick="switchTab('wifi')" id="tab-wifi" class="tab-btn flex-1 py-2 text-sm font-medium rounded-lg text-gray-500 hover:text-gray-700 transition-all">Wi-Fi</button>
+                    <button onclick="switchTab('vcard')" id="tab-vcard" class="tab-btn flex-1 py-2 text-sm font-medium rounded-lg text-gray-500 hover:text-gray-700 transition-all">Kartvizit</button>
+                </div>
+            </div>
+
+            <div id="section-url" class="input-section space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Website URL</label>
+                    <input type="url" id="input-url" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="https://ornek.com" value="https://google.com">
+                </div>
+            </div>
+
+            <div id="section-wifi" class="input-section space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ağ Adı (SSID)</label>
+                    <input type="text" id="wifi-ssid" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Evin İnterneti">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Şifre</label>
+                    <input type="text" id="wifi-pass" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Wifi Şifresi">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Şifreleme</label>
+                    <select id="wifi-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                        <option value="WPA">WPA/WPA2</option>
+                        <option value="WEP">WEP</option>
+                        <option value="nopass">Şifresiz</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="section-vcard" class="input-section space-y-4 hidden">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ad</label>
+                        <input type="text" id="vcard-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="John">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Soyad</label>
+                        <input type="text" id="vcard-surname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Doe">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Telefon</label>
+                    <input type="tel" id="vcard-phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="+90 555 000 0000">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">E-Posta</label>
+                    <input type="email" id="vcard-email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="john@doe.com">
+                </div>
+            </div>
+
+            <hr class="border-gray-100">
+
+            <div class="space-y-4">
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Tasarım</label>
+                
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700">QR Rengi</span>
+                    <div class="flex items-center space-x-2">
+                        <input type="color" id="color-picker" value="#4f46e5" class="w-10 h-10 rounded cursor-pointer border-0 p-0 overflow-hidden shadow-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-sm font-medium text-gray-700 mb-2">Logo Ekle (Opsiyonel)</span>
+                    <label class="flex items-center justify-center w-full h-12 px-4 transition bg-white border-2 border-gray-300 border-dashed rounded-lg appearance-none cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 focus:outline-none">
+                        <span class="text-sm text-gray-500" id="file-label">Logo seçin veya sürükleyin</span>
+                        <input type="file" id="logo-input" class="hidden" accept="image/*">
+                    </label>
+                    <button id="clear-logo" class="text-xs text-red-500 mt-2 hidden hover:underline">Logoyu Kaldır</button>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <main class="w-full md:w-2/3 h-full bg-pattern flex flex-col items-center justify-center relative p-6">
+        
+        <div class="bg-white p-8 rounded-3xl shadow-2xl flex flex-col items-center space-y-6 transform transition hover:scale-105 duration-300">
+            <div id="qr-container"></div>
+            
+            <div class="text-center">
+                <p class="text-gray-400 text-xs font-mono mb-1">CANLI ÖNİZLEME</p>
+                <h2 class="text-lg font-bold text-gray-800">Scan Me!</h2>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10">
+            <button id="download-btn" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-indigo-500/30 transition-all transform hover:-translate-y-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                PNG Olarak İndir
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. CONFIG & INIT ---
+        let currentMode = 'url';
+        let logoData = null; // Base64 logo string'i tutacak
+
+        // QR Code Kütüphanesini Başlat
+        const qrCode = new QRCodeStyling({
+            width: 300,
+            height: 300,
+            type: "svg",
+            data: "https://google.com",
+            image: "",
+            dotsOptions: {
+                color: "#4f46e5",
+                type: "rounded"
+            },
+            backgroundOptions: {
+                color: "#ffffff",
+            },
+            imageOptions: {
+                crossOrigin: "anonymous",
+                margin: 10
+            }
+        });
+
+        // İlk render
+        qrCode.append(document.getElementById("qr-container"));
+
+        // --- 2. LOGIC FUNCTIONS ---
+
+        // QR Datasını oluştur
+        function generateData() {
+            if (currentMode === 'url') {
+                return document.getElementById('input-url').value || 'https://google.com';
+            } 
+            else if (currentMode === 'wifi') {
+                const ssid = document.getElementById('wifi-ssid').value;
+                const pass = document.getElementById('wifi-pass').value;
+                const type = document.getElementById('wifi-type').value;
+                // WIFI:T:WPA;S:MyNetwork;P:123456;; formatı
+                return `WIFI:T:${type};S:${ssid};P:${pass};;`;
+            } 
+            else if (currentMode === 'vcard') {
+                const name = document.getElementById('vcard-name').value;
+                const surname = document.getElementById('vcard-surname').value;
+                const phone = document.getElementById('vcard-phone').value;
+                const email = document.getElementById('vcard-email').value;
+                
+                // Basit VCard formatı
+                return `BEGIN:VCARD\nVERSION:3.0\nN:${surname};${name}\nFN:${name} ${surname}\nTEL:${phone}\nEMAIL:${email}\nEND:VCARD`;
+            }
+        }
+
+        // Ana güncelleme fonksiyonu (Her input değişiminde çalışır)
+        function updateQR() {
+            const data = generateData();
+            const color = document.getElementById('color-picker').value;
+
+            qrCode.update({
+                data: data,
+                dotsOptions: { color: color },
+                image: logoData
+            });
+        }
+
+        // --- 3. UI EVENTS ---
+
+        // Tab Değiştirme
+        function switchTab(mode) {
+            currentMode = mode;
+            
+            // Tüm butonları resetle
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'shadow-sm', 'text-gray-800');
+                btn.classList.add('text-gray-500');
+            });
+
+            // Aktif butonu boya
+            const activeBtn = document.getElementById(`tab-${mode}`);
+            activeBtn.classList.add('bg-white', 'shadow-sm', 'text-gray-800');
+            activeBtn.classList.remove('text-gray-500');
+
+            // Tüm input alanlarını gizle
+            document.querySelectorAll('.input-section').forEach(el => el.classList.add('hidden'));
+
+            // Seçili alanı göster
+            document.getElementById(`section-${mode}`).classList.remove('hidden');
+
+            // QR'ı hemen güncelle
+            updateQR();
+        }
+
+        // Input Listener Ekleme (Tüm inputlara)
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', updateQR);
+        });
+
+        // Logo Yükleme İşlemi
+        const logoInput = document.getElementById('logo-input');
+        const fileLabel = document.getElementById('file-label');
+        const clearBtn = document.getElementById('clear-logo');
+
+        logoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    logoData = event.target.result; // Base64 döner
+                    fileLabel.innerText = file.name;
+                    clearBtn.classList.remove('hidden');
+                    updateQR();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Logoyu Temizle
+        clearBtn.addEventListener('click', () => {
+            logoData = null;
+            logoInput.value = "";
+            fileLabel.innerText = "Logo seçin veya sürükleyin";
+            clearBtn.classList.add('hidden');
+            updateQR();
+        });
+
+        // İndirme İşlemi
+        document.getElementById('download-btn').addEventListener('click', () => {
+            qrCode.download({ name: "my-qr-code", extension: "png" });
+        });
+
+    </script>
+</body>
+</html>
