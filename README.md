@@ -1,4 +1,4 @@
-##QR STUDIO
+## QR STUDIO
 
 [TR] QR Studio, bağlantılarınızı, Wi-Fi şifrelerinizi veya kartvizit bilgilerinizi saniyeler içinde şık ve özelleştirilebilir QR kodlara dönüştüren bir web uygulamasıdır.
 [EN] QR Studio is a web application that transforms your links, Wi-Fi passwords, or business card details into stylish and customizable QR codes in seconds.
